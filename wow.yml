@@ -1,6 +1,8 @@
 base: lua51
 
 globals:
+  C_Secrets.ShouldAurasBeSecret:
+    any: true
   GetShapeshiftForm:
     any: true
   GetShapeshiftFormInfo:

@@ -50,10 +50,13 @@ GameTooltip = {
     Show = function() tooltipHidden = false end,
     Hide = function() tooltipHidden = true end,
 }
-local activeName, activeID, activeExpiration, knowsSacrifice
+local activeName, activeID, activeExpiration, knowsSacrifice, restricted, failAt, readCalls
 GetTime = function() return 0 end
 C_SpellBook = { IsSpellKnown = function(id) return id == 18788 and knowsSacrifice or false end }
+C_Secrets = { ShouldAurasBeSecret = function() return restricted == true end }
 C_UnitAuras = { GetAuraDataByIndex = function(_, index)
+    readCalls = (readCalls or 0) + 1
+    if index == failAt then error("Auras cannot be accessed when secret while tainted") end
     if index == 1 and activeName then return { name = activeName, expirationTime = activeExpiration or 0, spellId = activeID or 1 } end
 end }
 local currentMenu
@@ -148,6 +151,22 @@ local addButton
 for _, frame in ipairs(frames) do
     if frame.kind == "Button" and rawget(frame, "text") == "Track active buff" then addButton = frame end
 end
+restricted, readCalls, currentMenu = true, 0, nil
+events.UNIT_AURA.OnEvent(events.UNIT_AURA, "UNIT_AURA", "player")
+assert(not reminderFrame.visible and readCalls == 0, "restricted auras must hide reminders without reading")
+addButton.OnClick(addButton)
+assert(readCalls == 0 and currentMenu == nil, "restricted auras must not open a partial picker")
+restricted, failAt, readCalls = false, 2, 0
+activeName = "Readable first aura"
+events.UNIT_AURA.OnEvent(events.UNIT_AURA, "UNIT_AURA", "player")
+assert(not reminderFrame.visible and readCalls == 2, "a failed partial scan must hide reminders")
+addButton.OnClick(addButton)
+assert(currentMenu == nil, "a failed partial scan must not expose incomplete picker results")
+failAt, activeName = nil, nil
+knowsSacrifice = true
+events.UNIT_AURA.OnEvent(events.UNIT_AURA, "UNIT_AURA", "player")
+assert(reminderFrame.visible and reminderFrame.rows[1].text:find("Demonic Sacrifice %(missing%)"), "reminders must resume after access returns")
+knowsSacrifice = false
 activeName = "Demon Armor"
 addButton.OnClick(addButton)
 assert(not currentMenu.buttons[activeName], "class buffs already covered by settings must be excluded")

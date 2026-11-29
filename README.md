@@ -10,7 +10,7 @@ Type `/dvt` or open **Game Menu > Options > AddOns > Devitools** to access setti
 
 ## Buff Reminder
 
-Buff Reminder shows a movable list of supported self buffs that are missing or have five minutes or less remaining by default. It can also track Well Fed and the Cozy Sleeping Bag's Well-Rested buff; both reminders are off by default. Only class spells your character knows are suggested. The list hides when everything is covered, while dead, and during combat; it updates again after combat.
+Buff Reminder shows a movable list of supported self buffs that are missing or have five minutes or less remaining by default. It can also track Well Fed and the Cozy Sleeping Bag's Well-Rested buff; both reminders are off by default. Only class spells your character knows are suggested. The list hides when everything is covered, while dead, during combat, or when the game restricts access to aura data; it updates again when the data is readable.
 
 In settings, you can toggle each supported class spell, Well Fed, and Well-Rested, enable or disable Buff Reminder, set the expiration warning time, lock the reminder window, or reset its position. Situational utility buffs such as Detect Invisibility and Unending Breath appear separately and default off; previously saved choices are kept. Right-drag the reminder window to move it while unlocked, or click its cogwheel to open Buff Reminder settings. Most settings are shared across your characters; the tool's enabled state, manually tracked buffs, and the Demon Skin preference are per character. Demon Skin turns off when that warlock first learns Demon Armor; you can turn it back on manually.
 

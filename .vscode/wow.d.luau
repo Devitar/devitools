@@ -11,6 +11,7 @@ declare GetTime: any
 declare C_Spell: any
 declare C_SpellBook: any
 declare C_UnitAuras: any
+declare C_Secrets: any
 declare Enum: any
 declare Settings: any
 declare SlashCmdList: any

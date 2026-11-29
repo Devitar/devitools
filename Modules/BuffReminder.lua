@@ -42,6 +42,32 @@ local function safe(value)
     return not issecretvalue or not issecretvalue(value)
 end
 
+-- Aura access can be denied before the API returns a value, including outside
+-- combat. Never treat a failed or partial scan as a list of missing buffs.
+local function aurasReadable()
+    if not C_UnitAuras or not C_UnitAuras.GetAuraDataByIndex then
+        return false
+    end
+    if C_Secrets and C_Secrets.ShouldAurasBeSecret then
+        local ok, restricted = pcall(C_Secrets.ShouldAurasBeSecret)
+        if not ok or not safe(restricted) or restricted ~= false then
+            return false
+        end
+    end
+    return true
+end
+
+local function readAura(index)
+    local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "player", index, "HELPFUL")
+    if not ok or not safe(aura) then
+        return false
+    end
+    if aura and (not safe(aura.name) or type(aura.name) ~= "string" or not safe(aura.spellId)) then
+        return false
+    end
+    return true, aura
+end
+
 local function spellName(id)
     if C_Spell and C_Spell.GetSpellName then
         return C_Spell.GetSpellName(id)
@@ -136,13 +162,13 @@ local function update()
     -- but has no readable expiration. Keep the longest of same-named auras.
     local active, activeIDs = {}, {}
     local restedDuration
-    if not C_UnitAuras or not C_UnitAuras.GetAuraDataByIndex then
+    if not aurasReadable() then
         frame:Hide()
         return
     end
     for i = 1, 255 do
-        local aura = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
-        if not safe(aura) then
+        local ok, aura = readAura(i)
+        if not ok then
             frame:Hide()
             return
         end
@@ -762,7 +788,8 @@ local function addConsumable(name)
     update()
 end
 consumableAdd:SetScript("OnClick", function(self)
-    if not C_UnitAuras or not C_UnitAuras.GetAuraDataByIndex then
+    if not aurasReadable() then
+        consumableStatus:SetText("Active buffs are unavailable right now. Try again later.")
         return
     end
     local names, seen, coveredIDs, coveredNames = {}, {}, {}, {}
@@ -793,9 +820,10 @@ consumableAdd:SetScript("OnClick", function(self)
         end
     end
     for index = 1, 255 do
-        local aura = C_UnitAuras.GetAuraDataByIndex("player", index, "HELPFUL")
-        if not safe(aura) then
-            break
+        local ok, aura = readAura(index)
+        if not ok then
+            consumableStatus:SetText("Active buffs are unavailable right now. Try again later.")
+            return
         end
         if not aura then
             break
@@ -814,6 +842,7 @@ consumableAdd:SetScript("OnClick", function(self)
             seen[name] = true
         end
     end
+    consumableStatus:SetText("")
     table.sort(names)
     MenuUtil.CreateContextMenu(self, function(_, menu)
         menu:CreateTitle(#names > 0 and "Choose a buff to track" or "No readable active buffs")
